@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J's 비서실 현황판 🐱</title>
+<meta name="description" content="고양이 비서가 정리한 오늘의 일정·택배·메일과 이번 주 계획, 자동으로 돌고 있는 비서 루틴을 한눈에 보는 현황판.">
+<meta name="theme-color" content="#f7efe2">
+<meta property="og:title" content="J's 비서실 현황판 🐱">
+<meta property="og:description" content="오늘의 일정·택배·메일과 이번 주 계획을 한눈에.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+<style>
+  :root{
+    --cream:#f7efe2;
+    --paper:#fffdf8;
+    --line:#ecdfc9;
+    --wood:#7b4a28;
+    --wood-dark:#5d371c;
+    --wood-light:#b98a55;
+    --peach:#f3d9c2;
+    --accent:#c9764a;
+    --green:#5f7a52;
+    --green-soft:#e6eedd;
+    --ink:#3d2e22;
+    --ink-soft:#7d6a58;
+    --shadow:0 10px 24px rgba(93,55,28,.08), 0 2px 6px rgba(93,55,28,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -200px, #fff8ec 0%, rgba(255,248,236,0) 70%),
+      repeating-linear-gradient(90deg, rgba(123,74,40,.025) 0 2px, rgba(123,74,40,0) 2px 6px),
+      var(--cream);
+    line-height:1.65;
+    word-break:keep-all;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+
+  /* ── header ── */
+  header{text-align:center;padding:14px 0 26px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.18em;font-weight:700;color:var(--wood);
+    background:var(--paper);border:1px solid var(--line);
+    padding:7px 14px;border-radius:999px;box-shadow:var(--shadow);
+  }
+  h1{
+    font-size:clamp(26px,5.2vw,42px);line-height:1.25;margin:16px 0 8px;
+    letter-spacing:-.02em;color:var(--wood-dark);
+  }
+  .sub{margin:0;color:var(--ink-soft);font-size:14px}
+  .sub b{color:var(--accent);font-weight:700}
+
+  /* ── hero ── */
+  .hero{margin:8px 0 44px}
+  .frame{
+    background:linear-gradient(145deg,#9a6436 0%,#7b4a28 45%,#8f5a30 100%);
+    padding:12px;border-radius:26px;
+    box-shadow:0 22px 45px rgba(93,55,28,.22), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .frame-in{position:relative;border-radius:16px;overflow:hidden;background:#e8d7bf}
+  .frame-in img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+  .hero-cap{
+    position:absolute;left:0;right:0;bottom:0;
+    display:flex;align-items:center;gap:10px;
+    padding:38px 18px 16px;
+    background:linear-gradient(to top, rgba(46,29,16,.72), rgba(46,29,16,0));
+    color:#fff8ee;font-size:14px;font-weight:600;
+  }
+  .hero-cap span.dot{
+    width:9px;height:9px;border-radius:50%;background:#9fe08a;
+    box-shadow:0 0 0 4px rgba(159,224,138,.25);flex:none;
+  }
+
+  /* ── sections ── */
+  section{margin:0 0 42px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+  .sec-head h2{
+    margin:0;font-size:clamp(19px,3.4vw,23px);letter-spacing:-.01em;color:var(--wood-dark);
+    display:flex;align-items:center;gap:9px;
+  }
+  .sec-head .hint{font-size:13px;color:var(--ink-soft)}
+  .rule{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--wood-light),rgba(185,138,85,0));margin:-8px 0 18px}
+
+  /* ── today cards ── */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    padding:20px 20px 18px;box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  @media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(93,55,28,.13)}}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .ico{
+    width:38px;height:38px;border-radius:12px;flex:none;
+    display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(150deg,#fbe9d6,#f2d4b6);
+    border:1px solid #efd7bd;
+  }
+  .card h3{margin:0;font-size:14px;letter-spacing:.02em;color:var(--ink-soft);font-weight:700}
+  .card .main{margin:0;font-size:19px;font-weight:800;color:var(--wood-dark);letter-spacing:-.01em;line-height:1.4}
+  .card .note{margin:6px 0 0;font-size:14px;color:var(--ink-soft)}
+  .empty{color:var(--green);font-weight:700}
+  .mail-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+  .mail-list li{font-size:14.5px;line-height:1.5;padding-left:16px;position:relative}
+  .mail-list li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--wood-light)}
+  .mail-list b{font-weight:700;color:var(--ink)}
+  .mail-list small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:1px}
+
+  /* ── timeline ── */
+  .timeline{
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    padding:8px 20px;box-shadow:var(--shadow);
+  }
+  .day{
+    display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:start;
+    padding:16px 0;border-bottom:1px dashed var(--line);
+  }
+  .day:last-child{border-bottom:0}
+  .date{
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(150deg,#8a5531,#6e4023);color:#fff6e9;
+    border-radius:14px;padding:7px 4px;line-height:1.15;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .date .d{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .date .w{font-size:11px;opacity:.85;margin-top:2px;letter-spacing:.08em}
+  .date.today{background:linear-gradient(150deg,#d98a5c,#b9643a)}
+  .day-body{padding-top:2px}
+  .day-body ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+  .day-body li{font-size:15.5px;display:flex;gap:8px;align-items:baseline}
+  .day-body .ok{color:var(--green);font-weight:600}
+  .time{
+    font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;color:var(--accent);
+    background:#fdf0e4;border:1px solid #f3dcc7;border-radius:7px;padding:1px 7px;flex:none;
+  }
+  .badge-soft{
+    display:inline-block;font-size:11.5px;font-weight:700;color:var(--wood);
+    background:#f6ecdd;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;
+  }
+
+  /* ── routines ── */
+  .routines{display:grid;gap:12px}
+  .routine{
+    display:flex;align-items:center;gap:14px;
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;box-shadow:var(--shadow);
+  }
+  .routine .ico{background:linear-gradient(150deg,#eef4e7,#dde9cf);border-color:#dbe6cd}
+  .routine .txt{flex:1;min-width:0}
+  .routine .name{font-weight:700;font-size:15.5px;color:var(--wood-dark);line-height:1.45}
+  .routine .meta{font-size:13px;color:var(--ink-soft);margin-top:1px}
+  .pill{
+    flex:none;font-size:12px;font-weight:800;color:var(--green);
+    background:var(--green-soft);border:1px solid #d3e2c4;border-radius:999px;
+    padding:4px 10px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#7aa868;box-shadow:0 0 0 3px rgba(122,168,104,.2)}
+
+  /* ── footer ── */
+  footer{
+    margin-top:50px;padding-top:22px;border-top:1px solid var(--line);
+    text-align:center;font-size:12.5px;color:var(--ink-soft);line-height:1.8;
+  }
+  footer .cat{font-size:20px;display:block;margin-bottom:6px}
+  footer a{color:var(--wood);text-decoration:none;border-bottom:1px solid rgba(123,74,40,.3)}
+  footer a:hover{color:var(--accent)}
+
+  @media (max-width:560px){
+    .wrap{padding:18px 15px 44px}
+    .frame{padding:8px;border-radius:20px}
+    .frame-in{border-radius:13px}
+    .hero-cap{font-size:12.5px;padding:30px 13px 12px}
+    .card{padding:17px 16px 15px;border-radius:17px}
+    .timeline{padding:4px 14px}
+    .day{grid-template-columns:74px 1fr;gap:12px;padding:14px 0}
+    .date .d{font-size:17px}
+    .routine{padding:12px 13px;gap:11px;flex-wrap:wrap}
+    .routine .pill{margin-left:49px}
+    .sec-head .hint{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">CAT SECRETARY OFFICE</div>
+    <h1>J's 비서실 현황판 🐱</h1>
+    <p class="sub">2026.12.02 수요일 · 업데이트 <b>2026.12.02 수</b></p>
+  </header>
+
+  <div class="hero">
+    <div class="frame">
+      <div class="frame-in">
+        <picture>
+          <source srcset="assets/office.webp" type="image/webp">
+          <img src="assets/office.jpg" alt="햇살 드는 우드톤 미니어처 비서실에서 노트북으로 일하는 하얀 고양이" width="1254" height="1254" fetchpriority="high">
+        </picture>
+        <div class="hero-cap"><span class="dot"></span>우리 냥이 비서, 오늘도 출근 완료 🐾</div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>📌 오늘 한눈에</h2>
+      <span class="hint">12월 2일 수요일</span>
+    </div>
+    <div class="rule"></div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-top"><div class="ico">📅</div><h3>오늘 일정</h3></div>
+        <p class="main empty">등록된 일정 없음</p>
+        <p class="note">여유로운 하루예요 ☕</p>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><div class="ico">📦</div><h3>도착 예정 택배</h3></div>
+        <p class="main">스칼프 앰플 1건</p>
+        <p class="note">오늘 도착 예정 🚚</p>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><div class="ico">✉️</div><h3>참고 메일</h3></div>
+        <ul class="mail-list">
+          <li><b>Google Play 포인트 교환율 변경 공지</b><small>2027.01.05 적용</small></li>
+          <li><b>Bitget 거주 국가 입력 안내</b><small>계정 설정 확인 안내</small></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>🗓️ 이번 주 다가오는 일정</h2>
+      <span class="hint">12/3 목 ~ 12/8 화</span>
+    </div>
+    <div class="rule"></div>
+
+    <div class="timeline">
+      <div class="day">
+        <div class="date"><span class="d">12/3</span><span class="w">목</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span class="time">15:00</span><span>학원비 납부</span></li>
+            <li><span>📦 택배 1건 도착 예정</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="day">
+        <div class="date"><span class="d">12/4</span><span class="w">금</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span>지인 생일 🎂</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="day">
+        <div class="date"><span class="d">12/5</span><span class="w">토</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span>가족 생일 🎉</span></li>
+            <li><span class="time">08:00</span><span>외출 일정</span></li>
+            <li><span>월 고정 납부 <span class="badge-soft">정기</span></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="day">
+        <div class="date"><span class="d">12/8</span><span class="w">화</span></div>
+        <div class="day-body">
+          <ul>
+            <li><span>피아노 일정 🎹</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>⚙️ 자동으로 돌고 있는 비서 루틴</h2>
+      <span class="hint">알아서 챙기는 중</span>
+    </div>
+    <div class="rule"></div>
+
+    <div class="routines">
+      <div class="routine">
+        <div class="ico">☀️</div>
+        <div class="txt">
+          <div class="name">매일 05:10 아침 브리핑</div>
+          <div class="meta">오늘 할 일·택배·메일을 한 번에 정리</div>
+        </div>
+        <span class="pill">가동 중</span>
+      </div>
+
+      <div class="routine">
+        <div class="ico">🌤️</div>
+        <div class="txt">
+          <div class="name">매일 08:00 날씨 알림</div>
+          <div class="meta">동두천 기준 · 외출 전 기온과 하늘 확인</div>
+        </div>
+        <span class="pill">가동 중</span>
+      </div>
+
+      <div class="routine">
+        <div class="ico">🎁</div>
+        <div class="txt">
+          <div class="name">평일 16:05 쿠팡체험단 선정 감시</div>
+          <div class="meta">리뷰 랭킹 183,421등 · 선정되면 바로 알림</div>
+        </div>
+        <span class="pill">가동 중</span>
+      </div>
+
+      <div class="routine">
+        <div class="ico">💳</div>
+        <div class="txt">
+          <div class="name">유튜브·구글원 결제 오류 감시</div>
+          <div class="meta">6시간마다 결제 상태 점검</div>
+        </div>
+        <span class="pill">가동 중</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="cat">🐾</span>
+    비서실에서 정리한 오늘의 기록이에요.<br>
+    공개 페이지라 이름·연락처·주소·금액 같은 개인정보는 담지 않았어요.<br>
+    <a href="https://github.com/catlovely7979-alt/catlovely7979-alt.github.io">GitHub 저장소 보기</a>
+  </footer>
+
+</div>
+</body>
+</html>
